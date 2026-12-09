@@ -434,6 +434,8 @@ function TodayNutritionOverview({
 	// The carousel shows one card at a time, so a coach state that is asking for a
 	// decision leads. The desktop grid keeps its stable column order — nothing is
 	// hidden there, and shuffling columns between page loads is its own problem.
+	// The grid row stretches, so all three cards share the height of the tallest
+	// one. Each card centers or spreads its own content inside that height.
 	const carouselCards = coachPriority
 		? [
 				...cards.filter((card) => card.key === "coach"),
@@ -445,7 +447,7 @@ function TodayNutritionOverview({
 		<section aria-label="نمای تغذیه امروز">
 			<div
 				className={cn(
-					"hidden gap-4 xl:grid xl:items-start",
+					"hidden gap-4 xl:grid",
 					coachCard ? "xl:grid-cols-3" : "xl:grid-cols-2",
 				)}
 			>
@@ -806,7 +808,7 @@ function NutritionRingsCard({data}: { data: DashboardData }) {
 					</Link>
 				</CardAction>
 			</CardHeader>
-			<CardContent className="flex flex-1 flex-col items-center justify-between gap-4">
+			<CardContent className="flex flex-1 flex-col items-center justify-center gap-4">
 				<NutritionRingStage
 					className="relative grid size-64 place-items-center sm:size-72"
 					ariaLabel={`پیشرفت امروز: ${toPersianDigits(rings[0].percentage)} درصد کالری، ${toPersianDigits(rings[1].percentage)} درصد پروتئین، ${toPersianDigits(rings[2].percentage)} درصد کربوهیدرات و ${toPersianDigits(rings[3].percentage)} درصد چربی`}

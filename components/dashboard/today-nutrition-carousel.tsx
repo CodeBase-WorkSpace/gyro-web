@@ -19,6 +19,7 @@ export function TodayNutritionCarousel({
 }) {
 	const viewportRef = useRef<HTMLDivElement>(null);
 	const [selectedIndex, setSelectedIndex] = useState(0);
+	const [slideHeights, setSlideHeights] = useState<number[]>([]);
 
 	// This replaces an onScroll handler that ran querySelectorAll and read
 	// offsetLeft off every slide — a forced synchronous layout plus a React
@@ -55,6 +56,28 @@ export function TodayNutritionCarousel({
 		return () => observer.disconnect();
 	}, [children.length]);
 
+	// Slides keep their own height (`items-start`), so one tall card no longer
+	// stretches the others. The viewport then follows the selected slide, which
+	// keeps the controls right under the visible card. Before the first measure
+	// the viewport has no fixed height, so server HTML and no-JS stay correct.
+	useEffect(() => {
+		const viewport = viewportRef.current;
+		if (!viewport) return;
+
+		const slides = Array.from(
+			viewport.querySelectorAll<HTMLElement>("[data-carousel-slide]"),
+		);
+		if (!slides.length) return;
+
+		const measure = () =>
+			setSlideHeights(slides.map((slide) => slide.offsetHeight));
+		const observer = new ResizeObserver(measure);
+		for (const slide of slides) observer.observe(slide);
+		return () => observer.disconnect();
+	}, [children.length]);
+
+	const viewportHeight = slideHeights[selectedIndex];
+
 	function scrollToSlide(index: number) {
 		const viewport = viewportRef.current;
 		if (!viewport) return;
@@ -86,10 +109,13 @@ export function TodayNutritionCarousel({
 				برای دیدن کارت‌های دیگر، این بخش را به صورت افقی بکشید.
 			</p>
 			<div
-				className="snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+				className="snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth transition-[height] duration-200 ease-out motion-reduce:transition-none [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
 				ref={viewportRef}
+				style={
+					viewportHeight ? { height: viewportHeight } : undefined
+				}
 			>
-				<div className="flex">
+				<div className="flex items-start">
 					{children.map((child, index) => (
 						<div
 							key={index}
