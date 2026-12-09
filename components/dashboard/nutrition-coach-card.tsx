@@ -67,7 +67,7 @@ export function NutritionCoachCard({
 		<section
 			aria-labelledby={headingId}
 			className={cn(
-				"min-h-128 rounded-2xl border px-4 py-4 shadow-sm sm:px-5",
+				"h-full min-h-128 rounded-2xl border px-4 py-4 shadow-sm sm:px-5",
 				presentation.tone === "primary"
 					? "border-primary/25 bg-primary/5"
 					: "border-border bg-muted/35",
@@ -94,7 +94,7 @@ export function NutritionCoachCard({
 					{/* The embedded suggestion opens with the same claim in concrete numbers,
               so the generic summary line would only repeat it. */}
 					{recommendation ? null : (
-						<p className="mt-1 text-sm leading-7 text-muted-foreground">
+						<p className="mt-1 text-sm leading-6 text-muted-foreground">
 							{presentation.description}
 						</p>
 					)}
@@ -232,7 +232,7 @@ export function NutritionCoachCard({
 				<Link
 					href="/profile/billing"
 					className={cn(
-						buttonVariants({ size: "xl" }),
+						buttonVariants({ size: "lg" }),
 						"mt-4 w-full sm:w-auto",
 					)}
 				>
@@ -242,19 +242,21 @@ export function NutritionCoachCard({
 			) : null}
 			{coach.advancedScheduleAccess?.degraded &&
 			coach.advancedScheduleAccess.preserved ? (
-				<aside className="mt-4 rounded-2xl border border-primary/25 bg-primary/8 p-3">
-					<p className="text-sm font-bold">
-						برنامه پیشرفته‌ات ذخیره مانده است
-					</p>
-					<p className="mt-1 text-sm leading-7 text-muted-foreground">
-						با تمدید اشتراک، همان الگوی روزانه دوباره فعال می‌شود.
+				<aside className="mt-3 flex flex-col items-start gap-2 rounded-xl border border-primary/25 bg-primary/8 px-3 py-2.5">
+					<p className="text-sm leading-6">
+						<strong className="font-bold">
+							برنامه پیشرفته‌ات ذخیره مانده است.
+						</strong>{" "}
+						<span className="text-muted-foreground">
+							با تمدید اشتراک، همان الگوی روزانه دوباره فعال می‌شود.
+						</span>
 					</p>
 					<Link
 						href="/profile/billing"
-						className={cn(
-							buttonVariants({ variant: "outline", size: "sm" }),
-							"mt-3",
-						)}
+						className={buttonVariants({
+							variant: "outline",
+							size: "sm",
+						})}
 					>
 						بررسی تمدید اشتراک
 						<ArrowRightIcon
@@ -288,35 +290,61 @@ export function NutritionCoachCard({
 				</div>
 			) : null}
 
-			<div className="mt-4 border-t border-border/70 pt-4">
-				<p className="text-xs font-medium text-muted-foreground">
-					مشاهده امروز
-				</p>
-				{presentation.insights.length ? (
-					/* Product invariant: mobile and desktop render the same ranked
-             observations. Responsive hiding requires explicit product approval. */
-					<ul
-						className="mt-2 grid gap-2"
-						aria-label="مشاهده‌های مربی"
-					>
-						{presentation.insights.map((insight) => (
-							<Insight
-								key={insight.impressionId}
-								insight={insight}
-							/>
-						))}
-					</ul>
-				) : (
-					<p className="mt-2 flex gap-2 rounded-xl bg-background/50 px-3 py-2 text-sm leading-6 text-muted-foreground">
-						<LightbulbIcon
-							className="mt-1 size-4 shrink-0 text-primary"
+			{recommendation && presentation.insights.length ? (
+				/* A pending suggestion is a decision, so it owns the card. The same
+           observations stay one tap away, on every viewport, instead of
+           pushing the card far past the height of its neighbours. */
+				<details className="group mt-4 border-t border-border/70 pt-3">
+					<summary className="flex cursor-pointer list-none items-center justify-between gap-2 py-1 text-xs font-medium text-muted-foreground marker:content-none">
+						<span>
+							مشاهده امروز (
+							{formatPersianNumber(presentation.insights.length)}{" "}
+							مورد)
+						</span>
+						<span
+							className="transition-transform group-open:rotate-180"
 							aria-hidden="true"
-						/>
-						<span>{coachTipForDay(coach.asOf, timeZone)}</span>
+						>
+							⌄
+						</span>
+					</summary>
+					<CoachInsightList insights={presentation.insights} />
+				</details>
+			) : (
+				<div className="mt-4 border-t border-border/70 pt-4">
+					<p className="text-xs font-medium text-muted-foreground">
+						مشاهده امروز
 					</p>
-				)}
-			</div>
+					{presentation.insights.length ? (
+						<CoachInsightList insights={presentation.insights} />
+					) : (
+						<p className="mt-2 flex gap-2 rounded-xl bg-background/50 px-3 py-2 text-sm leading-6 text-muted-foreground">
+							<LightbulbIcon
+								className="mt-1 size-4 shrink-0 text-primary"
+								aria-hidden="true"
+							/>
+							<span>{coachTipForDay(coach.asOf, timeZone)}</span>
+						</p>
+					)}
+				</div>
+			)}
 		</section>
+	);
+}
+
+function CoachInsightList({
+	insights,
+}: {
+	insights: NutritionCoachInsight[];
+}) {
+	/* Product invariant: mobile and desktop render the same ranked
+     observations. Responsive hiding requires explicit product approval. */
+	return (
+		<ul className="mt-2 grid gap-2" aria-label="مشاهده‌های مربی">
+			{insights.map((insight) => (
+				<Insight key={insight.impressionId} insight={insight} />
+			))}
+		</ul>
 	);
 }
 
@@ -442,62 +470,103 @@ function InsightContent({ insight }: { insight: NutritionCoachInsight }) {
 	if (insight.kind === "GOAL_FORECAST") {
 		const copy = goalForecastCopy(insight);
 		if (!copy) return null;
+		const nextMilestone = copy.milestones.find(
+			(milestone) => milestone.state === "NEXT",
+		);
 		return (
 			<>
 				<p className="text-xs text-muted-foreground">{copy.label}</p>
 				<p className="mt-1 text-sm leading-6">{copy.statement}</p>
-				<p className="mt-1 text-xs leading-6 text-muted-foreground">
-					{copy.originalPlanLabel}
-				</p>
-				{copy.note ? (
-					<p className="mt-1 text-xs leading-6 text-muted-foreground">
-						{copy.note}
+				{nextMilestone ? (
+					<p className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-lg border border-primary/30 bg-primary/5 px-2.5 py-2 text-xs text-muted-foreground">
+						<span className="flex items-center gap-1.5">
+							<span className="rounded bg-primary/12 px-1.5 py-0.5 text-[0.6875rem] font-bold leading-4 text-primary">
+								{nextMilestone.stateLabel}
+							</span>
+							<strong className="text-sm font-bold tabular-nums text-foreground">
+								{nextMilestone.weight}
+							</strong>
+							<span>{nextMilestone.progressLabel}</span>
+						</span>
+						<span>
+							{nextMilestone.forecastLabel ??
+								nextMilestone.plannedLabel}
+						</span>
 					</p>
 				) : null}
-				{/* One semantic ordered list of the same four blocks on every viewport. The
-            grid changes the layout at wider widths, never the content or block count. */}
-				<ol
-					className="mt-2 grid grid-cols-2 gap-2s"
-					aria-label="مراحل مسیر هدف"
+				{/* The full plan sits behind a disclosure so the coach card keeps one
+            height budget. Every viewport renders the same list and the same
+            block count; only the default open state is compact. */}
+				<details
+					className="group mt-2 rounded-lg border border-border/60 bg-background/45"
+					dir="rtl"
 				>
-					{copy.milestones.map((milestone) => (
-						<li
-							key={milestone.progressLabel}
-							className={cn(
-								"rounded-lg border px-2.5 py-2",
-								milestone.state === "NEXT"
-									? "border-primary/30 bg-primary/5"
-									: "border-border/60 bg-background/45",
-							)}
+					<summary className="cursor-pointer list-none px-2.5 py-2 text-xs font-bold marker:content-none">
+						<span className="flex items-center justify-between gap-2">
+							همه مراحل مسیر
+							<span
+								className="text-muted-foreground transition-transform group-open:rotate-180"
+								aria-hidden="true"
+							>
+								⌄
+							</span>
+						</span>
+					</summary>
+					<div className="border-t border-border/60">
+						<p className="px-2.5 pt-2 text-xs leading-6 text-muted-foreground">
+							{copy.originalPlanLabel}
+						</p>
+						{copy.note ? (
+							<p className="px-2.5 text-xs leading-6 text-muted-foreground">
+								{copy.note}
+							</p>
+						) : null}
+						{/* One semantic ordered list of the same four blocks on every viewport. The
+                grid changes the layout at wider widths, never the content or block count. */}
+						<ol
+							className="grid grid-cols-2 gap-2 p-2"
+							aria-label="مراحل مسیر هدف"
 						>
-							<p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-								<span>{milestone.progressLabel}</span>
-								{/* The state must never be carried by the border colour alone. */}
-								<span
+							{copy.milestones.map((milestone) => (
+								<li
+									key={milestone.progressLabel}
 									className={cn(
-										"rounded px-1.5 py-0.5 text-[0.6875rem] leading-4",
+										"rounded-lg border px-2.5 py-2",
 										milestone.state === "NEXT"
-											? "bg-primary/12 font-bold text-primary"
-											: "bg-muted text-muted-foreground",
+											? "border-primary/30 bg-primary/5"
+											: "border-border/60 bg-background/45",
 									)}
 								>
-									{milestone.stateLabel}
-								</span>
-							</p>
-							<p className="mt-0.5 text-sm font-bold tabular-nums">
-								{milestone.weight}
-							</p>
-							<p className="mt-1 text-xs leading-6 text-muted-foreground">
-								{milestone.plannedLabel}
-							</p>
-							{milestone.forecastLabel ? (
-								<p className="text-xs leading-6 text-muted-foreground">
-									{milestone.forecastLabel}
-								</p>
-							) : null}
-						</li>
-					))}
-				</ol>
+									<p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+										<span>{milestone.progressLabel}</span>
+										{/* The state must never be carried by the border colour alone. */}
+										<span
+											className={cn(
+												"rounded px-1.5 py-0.5 text-[0.6875rem] leading-4",
+												milestone.state === "NEXT"
+													? "bg-primary/12 font-bold text-primary"
+													: "bg-muted text-muted-foreground",
+											)}
+										>
+											{milestone.stateLabel}
+										</span>
+									</p>
+									<p className="mt-0.5 text-sm font-bold tabular-nums">
+										{milestone.weight}
+									</p>
+									<p className="mt-1 text-xs leading-6 text-muted-foreground">
+										{milestone.plannedLabel}
+									</p>
+									{milestone.forecastLabel ? (
+										<p className="text-xs leading-6 text-muted-foreground">
+											{milestone.forecastLabel}
+										</p>
+									) : null}
+								</li>
+							))}
+						</ol>
+					</div>
+				</details>
 			</>
 		);
 	}
