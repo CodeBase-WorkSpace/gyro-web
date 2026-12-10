@@ -12,7 +12,7 @@ unchanged copies in a source fork used to propose contributions to the
 original project. This permission does not authorize an independent product
 or service to use the Gyro logo, app icons, or other official brand artwork as
 its identity. Replace those assets before distributing or operating an
-independent version. Do not imply endorsement by Gyro or CodeBase-WorkSpace.
+independent version. Do not imply endorsement by Gyro or gyrofit.
 
 No broader copyright or trademark permission is granted. This notice does
 not restrict uses allowed by applicable law. The software license and
