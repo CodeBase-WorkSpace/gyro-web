@@ -6,8 +6,8 @@
 
 **Persian-first nutrition and health-tracking web app. Next.js 16 Progressive Web App.**
 
-[![CI](https://github.com/CodeBase-WorkSpace/gyro-web/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/CodeBase-WorkSpace/gyro-web/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/CodeBase-WorkSpace/gyro-web?sort=semver)](https://github.com/CodeBase-WorkSpace/gyro-web/releases)
+[![CI](https://github.com/gyrofit/gyro-web/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/gyrofit/gyro-web/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/gyrofit/gyro-web?sort=semver)](https://github.com/gyrofit/gyro-web/releases)
 [![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue.svg)](LICENSE)
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
@@ -24,7 +24,7 @@ Gyro Web is the web client for Gyro. It has public nutrition tools and Persian m
 foods and meals, set goals, see progress, get notifications and manage a subscription. Users can install it as a PWA.
 
 This repository holds the frontend source, tests, build configuration, public assets and the pinned API contract. The
-backend is [CodeBase-WorkSpace/gyro-api](https://github.com/CodeBase-WorkSpace/gyro-api).
+backend is [gyrofit/gyro-api](https://github.com/gyrofit/gyro-api).
 
 ## Contents
 
@@ -76,7 +76,7 @@ flowchart LR
 
 ## Quick start
 
-Prerequisites: Node.js with Corepack enabled and a running local [Gyro API](https://github.com/CodeBase-WorkSpace/gyro-api).
+Prerequisites: Node.js with Corepack enabled and a running local [Gyro API](https://github.com/gyrofit/gyro-api).
 
 ```bash
 corepack enable
@@ -120,11 +120,11 @@ production data, credentials, or private environment files into this repository.
 
 A version tag such as `v0.1.0` starts the [release workflow](.github/workflows/release.yml). It builds the official image
 with the public service URLs, pushes it to the GitHub Container Registry, and writes the image digest and the source
-commit in the [GitHub release](https://github.com/CodeBase-WorkSpace/gyro-web/releases). The workflow runs only in this
+commit in the [GitHub release](https://github.com/gyrofit/gyro-web/releases). The workflow runs only in this
 repository, not in forks.
 
 ```bash
-docker pull ghcr.io/codebase-workspace/gyro-web:v0.1.0
+docker pull ghcr.io/gyrofit/gyro-web:v0.1.1
 ```
 
 To build your own image, use the [`Dockerfile`](Dockerfile) and pass your own `NEXT_PUBLIC_*` build arguments. Read
